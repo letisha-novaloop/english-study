@@ -38,9 +38,13 @@ input::file-selector-button{font:700 14px var(--body);border:0;border-radius:99p
 </head>
 <body>
 <section id="s0"><div class="hero"><h1>오늘의 공부</h1><p>12월 5일 · Why We Sleep 낭독</p><p><mark>Time heals all wounds.</mark></p></div>
-<ol class="plan" data-v="v4"><li><b>1</b>녹음 파일 올리기</li><li><b>2</b>오디오 따라 읽기</li><li><b>3</b>단어 3개 챙기기</li><li><b>4</b>내용 퀴즈 3문제</li></ol><small>웹 버전 2</small>
+<ol class="plan" data-v="v4"><li><b>1</b>녹음 파일 올리기</li><li><b>2</b>오디오 따라 읽기</li><li><b>3</b>단어 3개 챙기기</li><li><b>4</b>내용 퀴즈 3문제</li></ol><small>웹 버전 3</small>
 <div class="row"><button data-go="1">오늘의 공부 시작하기</button></div><div class="row"><button data-go="5" style="width:100%">📊 내 능력치 보기</button></div></section>
-<section id="s1" hidden><div class="bar" aria-label="4단계 중 1단계"><i class="f"></i><i></i><i></i><i></i></div><h1>1. 녹음 파일 올리기</h1><p>녹음 분석은 이 화면에서 할 수 없어요. 새 녹음은 <b>Claude 채팅에 첨부</b>해 주세요. 분석한 뒤 이 화면의 내용을 바꿔 드려요.</p><p>이번 녹음은 이미 분석했어요.</p><div class="row"><button data-go="2">따라 읽기로 →</button></div></section>
+<section id="s1" hidden><div class="bar" aria-label="4단계 중 1단계"><i class="f"></i><i></i><i></i><i></i></div><h1>1. 녹음 파일 올리기</h1><div class="card"><p><b>음성 메모 가져오기</b></p><small>음성 메모 앱 → 녹음 선택 → 공유 → <b>파일에 저장</b><br>그다음 아래에서 그 파일을 골라요.</small><p><input type="file" id="rec" accept="audio/*,.m4a" aria-label="음성 메모 파일"></p>
+<p id="recinfo" role="status"></p><audio id="recplay" controls hidden style="width:100%"></audio>
+<div class="row"><button id="recsend" class="primary" hidden>📤 Claude에게 보내기</button></div><small id="reclast"></small></div>
+<p><small>파일은 이 휴대폰 안에서만 열리고 서버에 저장되지 않아요. 단어·퀴즈 분석을 받으려면 Claude 채팅에도 첨부해 주세요.</small></p>
+<div class="row"><button data-go="2">따라 읽기로 →</button></div></section>
 <section id="s2" hidden><div class="bar" aria-label="4단계 중 2단계"><i class="f"></i><i class="f"></i><i></i><i></i></div><h1>2. 오디오 따라 읽기</h1><small>속담: Time heals all wounds.</small>
 <div class="row" id="steps"><button data-n="2">1단계</button><button data-n="3">2단계</button><button data-n="4">3단계 전체</button></div>
 <div class="row"><select id="rate" aria-label="속도"><option value="0.6">아주 느리게</option><option value="0.8" selected>느리게</option><option value="1">보통</option></select></div>
@@ -182,6 +186,17 @@ const bs=opts.map((t,i)=>{const b=document.createElement("button");b.className="
 if(i===ans)right++;else{b.classList.add("no");b.textContent="✗ "+t}note.textContent=why;if(++count===Q.length)$("score").textContent=Q.length+"문제 중 "+right+"문제 맞혔어요."};c.append(b);return b});
 c.append(note);box.append(c)})}
 $("again").onclick=()=>{quiz();scrollTo(0,0)};quiz();
+</script>
+<script>
+(()=>{const g=id=>document.getElementById(id);let f=null,url=null;
+const last=()=>{try{const v=localStorage.getItem("lastRec");if(v)g("reclast").textContent="최근에 고른 파일: "+v}catch(e){}};
+g("rec").onchange=e=>{f=e.target.files[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);const p=g("recplay");p.hidden=false;
+const base=f.name+" · "+(f.size/1048576).toFixed(1)+"MB";g("recinfo").textContent="✅ "+base;
+p.onloadedmetadata=()=>{if(!isFinite(p.duration))return;const t=Math.round(p.duration),d=Math.floor(t/60)+"분 "+t%60+"초";g("recinfo").textContent="✅ "+base+" · "+d;try{localStorage.setItem("lastRec",f.name+" ("+d+")")}catch(e){}last()};
+p.onerror=()=>{g("recinfo").textContent="이 파일은 재생할 수 없어요. 음성 파일인지 확인해 주세요."};p.src=url;
+g("recsend").hidden=!(navigator.canShare&&navigator.canShare({files:[f]}))};
+g("recsend").onclick=async()=>{try{await navigator.share({files:[f]})}catch(e){if(e.name!=="AbortError")g("recinfo").textContent="보내지 못했어요. Claude 채팅에서 직접 첨부해 주세요."}};
+document.addEventListener("click",e=>{if(e.target.closest("[data-go]"))g("recplay").pause()});last()})();
 </script>
 </body>
 </html>
