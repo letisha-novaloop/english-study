@@ -35,11 +35,30 @@ input[type=file]{width:100%;padding:12px;border:2px dashed var(--line);border-ra
 input::file-selector-button{font:700 14px var(--body);border:0;border-radius:99px;padding:8px 14px;margin-right:10px;background:var(--acc);color:var(--on)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<style>
+.cal-top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px}
+.cal-top b{font:700 20px var(--disp)}.cal-top button{padding:6px 12px}
+.legend{display:flex;align-items:center;gap:5px;color:var(--soft);font-size:13px;margin:0 0 10px}
+.legend i,.cal i{display:block;border-radius:4px}.legend i{width:12px;height:12px}
+.half{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px;margin:6px 0 14px}
+.mons{white-space:nowrap;grid-column:2;display:grid;grid-template-columns:repeat(27,minmax(0,1fr));font-size:11px;color:var(--soft);height:16px}
+.days{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;font-size:10px;color:var(--soft);text-align:center}
+.days span{line-height:1;display:flex;align-items:center;justify-content:center}
+.cal{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-template-columns:repeat(27,minmax(0,1fr));gap:3px}
+.cal i{aspect-ratio:1;border:0;padding:0}
+.l0{background:rgba(120,128,160,.16)}.l1{background:#c9cff9}.l2{background:#97a3f2}.l3{background:#6274e8}.l4{background:#3b4fe0}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .l1{background:#2f3a7a}:root:not([data-theme="light"]) .l2{background:#4a58b0}:root:not([data-theme="light"]) .l3{background:#6f7fe6}:root:not([data-theme="light"]) .l4{background:#a4b0ff}}
+:root[data-theme="dark"] .l1{background:#2f3a7a}:root[data-theme="dark"] .l2{background:#4a58b0}:root[data-theme="dark"] .l3{background:#6f7fe6}:root[data-theme="dark"] .l4{background:#a4b0ff}
+.cal i.today{outline:2px solid var(--ink);outline-offset:1px}.cal i.pad{visibility:hidden}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div{background:var(--card);border-radius:16px;padding:12px;text-align:center}.stats b{display:block;font:700 24px var(--disp);color:var(--acc)}
+.todo{list-style:none;padding:0;margin:8px 0}.todo li{padding:6px 0;font-weight:700}.todo li.y::before{content:"✅ "}.todo li.n::before{content:"⬜ "}
+</style>
 </head>
 <body>
 <section id="s0"><div class="hero"><h1>오늘의 공부</h1><p>12월 8일 · Why We Sleep 낭독</p><p><mark>Our churn rate is twenty percent lower than last quarter.</mark></p></div>
 <ol class="plan" data-v="v4"><li><b>1</b>오디오 따라 읽기</li><li><b>2</b>단어 3개 챙기기</li><li><b>3</b>내용 퀴즈 3문제</li></ol><small>웹 버전 5</small>
-<div class="row"><button data-go="2">오늘의 공부 시작하기</button></div><div class="row"><button data-go="5" style="width:100%">📊 내 능력치 보기</button></div></section>
+<div class="row"><button data-go="2">오늘의 공부 시작하기</button></div><div class="row"><button data-go="6" style="flex:1">📅 공부 달력</button><button data-go="5" style="flex:1">📊 내 능력치</button></div></section>
 <section id="s2" hidden><div class="bar" aria-label="3단계 중 1단계"><i class="f"></i><i></i><i></i></div><h1>1. 오디오 따라 읽기</h1><small>억양 연습: Our churn rate is twenty percent lower than last quarter.</small>
 <div class="row" id="steps"><button data-n="3">1단계</button><button data-n="7">2단계</button><button data-n="10">3단계 전체</button></div>
 <div class="row"><select id="rate" aria-label="속도"><option value="0.6">아주 느리게</option><option value="0.8" selected>느리게</option><option value="1">보통</option></select></div>
@@ -67,7 +86,16 @@ input::file-selector-button{font:700 14px var(--body);border:0;border-radius:99p
 <div class="card"><p><b>강점</b></p><p>반박을 받아도 빠르게 바로잡기<br>10분 넘게 끊기지 않고 솔직하게 말하기<br>숫자가 부족할 때 질·리텐션으로 논점 옮기기</p></div>
 <div class="card"><p><b>고칠 것</b></p><p lang="en">the one who <b>falls</b> (fall ✕)<br><b>generic advice</b> (a generic advice ✕)<br>higher than <b>that of</b> our usual users<br>sit there <b>doing</b> nothing (and then doing ✕)<br><b>churn rate</b> (churning rate ✕)<br>tired <b>from</b> (for ✕)</p><small>그 밖에 stuck과 stock, generic과 genetic 발음 구분</small></div>
 <div class="card"><p><b>이번 주 말하기 틀</b></p><p lang="en">Our ___ is ___% lower than last quarter.<br>Their ___ is higher than that of ___.<br>We're not going to sit there doing nothing.</p></div>
+<div class="card" id="qcard"><p><b>읽기 이해 (퀴즈 정답률)</b></p><b id="qrate">아직 기록 없음</b><p id="qnote"></p><small>퀴즈는 첫 번째로 푼 결과만 점수에 넣어요. 한국어 3문제짜리라 CEFR 판정의 보조 지표로만 써요.</small></div>
 <p><small>모두 공식 시험 점수가 아니에요.</small></p>
+<div class="row"><button data-go="0">처음으로</button></div></section>
+<section id="s6" hidden><h1>공부 달력</h1>
+<div class="card"><p><b>오늘 할 일</b> <small id="todayLabel"></small></p><ul class="todo" id="todo"></ul></div>
+<div class="stats"><div><b id="stStreak">0</b><small>연속 일수</small></div><div><b id="stMonth">0</b><small>이번 달</small></div><div><b id="stQuiz">-</b><small>퀴즈 정답률</small></div></div>
+<div class="card"><div class="cal-top"><b>연간 학습</b><div><button id="yPrev" aria-label="이전 해">◀</button> <b id="yLabel"></b> <button id="yNext" aria-label="다음 해">▶</button></div></div>
+<div class="legend">적음 <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> 많음</div>
+<div id="calBox"></div><p id="calInfo" role="status"><small>칸을 누르면 그날 한 공부가 보여요.</small></p></div>
+<div class="card"><p><b>기록 보내기</b></p><p>이 기록은 지금 쓰는 폰(브라우저)에만 저장돼요. 아래 버튼을 누르고 메일을 보내면 밤마다 정리할 때 능력치에 반영돼요.</p><div class="row"><button id="sendLog" class="primary" style="width:100%">📨 결과 메일로 보내기</button></div></div>
 <div class="row"><button data-go="0">처음으로</button></div></section>
 <style>textarea{width:100%;font:16px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px}</style>
 <style>[data-go="4"]{width:100%;padding:15px;font-size:17px;background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -179,9 +207,59 @@ const Q=[["잠을 못 잔 참가자들은 친근한 얼굴을 어떻게 봤나�
 function quiz(){const box=$("quiz");box.textContent="";$("score").textContent="";let right=0,count=0;
 Q.forEach(([q,opts,ans,why],n)=>{const c=document.createElement("div");c.className="card";const h=document.createElement("p");h.textContent=(n+1)+". "+q;c.append(h);const note=document.createElement("p");
 const bs=opts.map((t,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>{bs.forEach(x=>x.disabled=true);bs[ans].classList.add("ok");bs[ans].textContent="✓ "+opts[ans];
-if(i===ans)right++;else{b.classList.add("no");b.textContent="✗ "+t}note.textContent=why;if(++count===Q.length)$("score").textContent=Q.length+"문제 중 "+right+"문제 맞혔어요."};c.append(b);return b});
+if(i===ans)right++;else{b.classList.add("no");b.textContent="✗ "+t}note.textContent=why;if(++count===Q.length){$("score").textContent=Q.length+"문제 중 "+right+"문제 맞혔어요.";saveQuiz(right,Q.length)}};c.append(b);return b});
 c.append(note);box.append(c)})}
 $("again").onclick=()=>{quiz();scrollTo(0,0)};quiz();
+</script>
+<script>
+/* 공부 기록: 이 기기 localStorage + 밤마다 정리 작업이 넣는 SLOG/QLOG */
+const QDATE="2026-12-08";
+const SLOG={"2026-12-06":["call"],"2026-12-07":["call"],"2026-12-08":["call","rec"]};
+const QLOG={};
+const ACT={read:"따라 읽기",words:"단어",quiz:"퀴즈",rec:"낭독 녹음",call:"피클 통화"};
+function dkey(d){d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function lsGet(k,v){try{const x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let mem={study:lsGet("study",{}),quiz:lsGet("quizlog",{})};
+function mark(a){const k=dkey();const s=mem.study[k]||[];if(!s.includes(a)){s.push(a);mem.study[k]=s;lsSet("study",mem.study)}}
+function saveQuiz(r,t){const k=dkey();mark("quiz");if(!mem.quiz[k]){mem.quiz[k]={set:QDATE,right:r,total:t,tries:1}}else mem.quiz[k].tries++;lsSet("quizlog",mem.quiz);renderQuizStat()}
+function acts(k){return [...new Set([...(SLOG[k]||[]),...(mem.study[k]||[])])]}
+function allQuiz(){return Object.assign({},QLOG,mem.quiz)}
+function quizRate(days){const q=allQuiz(),lim=days?dkey(new Date(Date.now()-days*864e5)):"";let r=0,t=0,n=0;for(const k in q){if(k>lim){r+=q[k].right;t+=q[k].total;n++}}return t?{p:Math.round(r/t*100),r,t,n}:null}
+function renderQuizStat(){const all=quizRate(0),wk=quizRate(7);
+$("stQuiz").textContent=all?all.p+"%":"-";
+if(!all){$("qrate").textContent="아직 기록 없음";$("qnote").textContent="퀴즈를 풀면 여기에 쌓여요.";return}
+$("qrate").textContent="정답률 "+all.p+"% ("+all.r+"/"+all.t+")";
+const lv=all.t<9?"기록이 더 쌓이면 판정해요 (9문제 이상).":all.p>=85?"B2 수준 글 내용을 안정적으로 이해하고 있어요.":all.p>=65?"B2 글의 큰 줄기는 잡지만 세부 이해를 다져야 해요.":"B2 글이 아직 버거워요. 낭독 전에 단어를 먼저 보면 좋아요.";
+$("qnote").textContent=(wk?"최근 7일 "+wk.p+"% ("+wk.r+"/"+wk.t+") · ":"")+lv}
+let year=new Date().getFullYear();
+function renderCal(){$("yLabel").textContent=year;const box=$("calBox");box.textContent="";const today=dkey();
+[[0,6],[6,12]].forEach(([m0,m1])=>{const half=document.createElement("div");half.className="half";
+const mons=document.createElement("div");mons.className="mons";half.append(document.createElement("span"),mons);
+const days=document.createElement("div");days.className="days";"월화수목금토일".split("").forEach(c=>{const s=document.createElement("span");s.textContent=c;days.append(s)});
+const cal=document.createElement("div");cal.className="cal";
+const start=new Date(year,m0,1),end=new Date(year,m1,1);const pad=(start.getDay()+6)%7;
+for(let i=0;i<pad;i++){const e=document.createElement("i");e.className="pad";cal.append(e)}
+let col=0,idx=pad;
+for(let d=new Date(start);d<end;d.setDate(d.getDate()+1),idx++){const k=dkey(d),a=acts(k),lv=Math.min(4,a.length);
+if(d.getDate()===1){const s=document.createElement("span");s.textContent=(d.getMonth()+1)+"월";s.style.gridColumn=(Math.floor(idx/7)+1)+"/span 4";mons.append(s)}
+const e=document.createElement("i");e.className="l"+lv+(k===today?" today":"");e.setAttribute("role","button");e.tabIndex=-1;e.title=k;
+e.onclick=()=>{$("calInfo").textContent=(d=>d.getMonth()+1+"월 "+d.getDate()+"일: ")(new Date(k+"T00:00"))+(a.length?a.map(x=>ACT[x]||x).join(", "):"공부 기록 없음")};cal.append(e)}
+half.append(days,cal);box.append(half)});
+const k=dkey(),a=acts(k);$("todayLabel").textContent=k;
+$("todo").innerHTML="";[["read","오디오 따라 읽기"],["words","오늘의 단어"],["quiz","내용 퀴즈"]].forEach(([id,t])=>{const li=document.createElement("li");li.className=a.includes(id)?"y":"n";li.textContent=t;$("todo").append(li)});
+let st=0;for(let d=new Date();;d.setDate(d.getDate()-1)){if(acts(dkey(d)).length)st++;else if(dkey(d)!==k)break}$("stStreak").textContent=st;
+const pre=k.slice(0,7);let mc=0;const seen=new Set([...Object.keys(SLOG),...Object.keys(mem.study)]);seen.forEach(x=>{if(x.startsWith(pre)&&acts(x).length)mc++});$("stMonth").textContent=mc;renderQuizStat()}
+$("yPrev").onclick=()=>{year--;renderCal()};$("yNext").onclick=()=>{year++;renderCal()};
+$("sendLog").onclick=()=>{const lines=["[퀴즈결과] "+dkey(),"","퀴즈(날짜: 맞힌 수/문제 수, 문제 세트, 다시 푼 횟수)"];
+Object.keys(mem.quiz).sort().forEach(k=>{const q=mem.quiz[k];lines.push(k+": "+q.right+"/"+q.total+" (세트 "+q.set+", "+q.tries+"회)")});
+lines.push("","공부한 날");Object.keys(mem.study).sort().forEach(k=>lines.push(k+": "+mem.study[k].join(",")));
+lines.push("","DATA "+JSON.stringify({study:mem.study,quiz:mem.quiz}));
+location.href="mailto:letisha.kim@gmail.com?subject="+encodeURIComponent("[퀴즈결과] "+dkey())+"&body="+encodeURIComponent(lines.join("\n"))};
+document.querySelectorAll('#s2 [data-go="3"]').forEach(b=>b.addEventListener("click",()=>mark("read")));
+document.querySelectorAll('[data-go="4"]').forEach(b=>b.addEventListener("click",()=>mark("words")));
+document.querySelectorAll('[data-go="6"],[data-go="5"]').forEach(b=>b.addEventListener("click",renderCal));
+renderCal();
 </script>
 </body>
 </html>
